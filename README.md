@@ -143,6 +143,7 @@ longer merged into a single device with other integrations that happen to know
 the same MAC address (for example Nmap Tracker). You may see a second device
 page after upgrading; this is expected and not a fault of this integration.
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 [![Open in your Home Assistant instance.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=RMoria&repository=solfron&category=integration)
@@ -163,6 +164,8 @@ page after upgrading; this is expected and not a fault of this integration.
 
 Copy `custom_components/solfron` into your Home Assistant `config/custom_components/`
 folder and restart Home Assistant.
+
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 

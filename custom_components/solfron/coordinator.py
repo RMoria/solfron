@@ -23,7 +23,14 @@ from .const import (
     SolfronConfigEntry,
 )
 from .pysolfron import Device, SolfronClient
-from .pysolfron.exceptions import SolfronError
+from .pysolfron.exceptions import SolfronConnectionError, SolfronError
+
+try:
+    # Home Assistant 2026.12+: an unreachable device (e.g. the inverter
+    # switching off at night) is logged once at info level instead of error.
+    from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
+except ImportError:  # Home Assistant 2026.11 and older
+    UpdateFailedUnreachable = UpdateFailed
 from .pysolfron.screen import clock_to_datetime
 
 _LOGGER = logging.getLogger(__name__)
@@ -86,6 +93,10 @@ class SolfronDataUpdateCoordinator(DataUpdateCoordinator[Device]):
 
         try:
             return await self.hass.async_add_executor_job(self.client.get_device)
+        except SolfronConnectionError as err:
+            raise UpdateFailedUnreachable(
+                f"Inverter not reachable: {err}"
+            ) from err
         except SolfronError as err:
             raise UpdateFailed(
                 f"Error communicating with inverter: {err}"
@@ -139,7 +150,12 @@ class SolfronClockCoordinator(DataUpdateCoordinator[ClockStatus]):
                 )
             except SolfronError as err:
                 if latest is None:
-                    raise UpdateFailed(
+                    error_cls = (
+                        UpdateFailedUnreachable
+                        if isinstance(err, SolfronConnectionError)
+                        else UpdateFailed
+                    )
+                    raise error_cls(
                         f"Error reading inverter clock: {err}"
                     ) from err
                 break
